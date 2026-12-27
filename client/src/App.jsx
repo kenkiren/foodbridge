@@ -1,10 +1,19 @@
 import { useEffect, useState } from 'react'
 import axios from 'axios'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
 import { ArrowRight, HeartHandshake, Leaf } from 'lucide-react'
+import { AuthProvider } from './context/AuthContext'
+import { useAuth } from './context/useAuth'
+import ProtectedRoute from './routes/ProtectedRoute'
+import Login from './pages/public/Login'
+import Register from './pages/public/Register'
+import Unauthorized from './pages/public/Unauthorized'
+import Dashboard from './pages/Dashboard'
+import { roleDashboardRoutes } from './routes/roleRoutes'
 
 function WelcomePage() {
   const [connection, setConnection] = useState('checking')
+  const { user, isLoading } = useAuth()
 
   useEffect(() => {
     let active = true
@@ -38,9 +47,14 @@ function WelcomePage() {
           </span>
           FoodBridge
         </a>
-        <span className="hidden text-sm text-stone-500 sm:block">
-          Good food, shared generously.
-        </span>
+        {!isLoading && (
+          <Link
+            to={user ? roleDashboardRoutes.find(({ role }) => role === user.role)?.path || '/' : '/login'}
+            className="rounded-full border border-emerald-900/15 bg-white px-4 py-2 text-sm font-medium text-emerald-900 hover:bg-emerald-50"
+          >
+            {user ? 'My dashboard' : 'Log in'}
+          </Link>
+        )}
       </header>
 
       <section className="mx-auto grid min-h-[calc(100vh-5rem)] max-w-6xl items-center gap-12 py-16 lg:grid-cols-[1.2fr_0.8fr]">
@@ -56,12 +70,20 @@ function WelcomePage() {
             FoodBridge is getting ready to connect extra food with the people and
             communities who can use it.
           </p>
-          <a
-            href="#connection"
-            className="mt-9 inline-flex items-center gap-2 rounded-full bg-emerald-800 px-6 py-3 font-medium text-white transition hover:bg-emerald-900"
-          >
-            Explore the project <ArrowRight size={17} aria-hidden="true" />
-          </a>
+          <div className="mt-9 flex flex-wrap gap-3">
+            <a
+              href="#connection"
+              className="inline-flex items-center gap-2 rounded-full bg-emerald-800 px-6 py-3 font-medium text-white transition hover:bg-emerald-900"
+            >
+              Explore the project <ArrowRight size={17} aria-hidden="true" />
+            </a>
+            <Link
+              to="/register"
+              className="inline-flex items-center rounded-full border border-emerald-900/15 bg-white px-6 py-3 font-medium text-emerald-900 transition hover:bg-emerald-50"
+            >
+              Join FoodBridge
+            </Link>
+          </div>
         </div>
 
         <aside
@@ -101,9 +123,28 @@ function WelcomePage() {
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<WelcomePage />} />
-      </Routes>
+      <AuthProvider>
+        <Routes>
+          <Route path="/" element={<WelcomePage />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/unauthorized" element={<Unauthorized />} />
+          <Route element={<ProtectedRoute />}>
+            {roleDashboardRoutes.map(({ path, role }) => (
+              <Route
+                key={path}
+                path={path}
+                element={
+                  <ProtectedRoute allowedRoles={[role]}>
+                    <Dashboard />
+                  </ProtectedRoute>
+                }
+              />
+            ))}
+          </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </AuthProvider>
     </BrowserRouter>
   )
 }
