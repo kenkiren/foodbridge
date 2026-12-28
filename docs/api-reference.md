@@ -68,6 +68,59 @@ Returns API process health.
 Executes a minimal database query and returns database health without
 including connection details.
 
+### `GET /api/organisations/me`
+
+Requires an active, authenticated DONOR or NGO account. Returns that user's
+organisation profile, review status, rejection note and review metadata.
+Ownership is derived from the session; no organisation ID is accepted.
+
+### `PATCH /api/organisations/me`
+
+Requires an active, authenticated DONOR or NGO account. Accepts any non-empty
+subset of `name`, `description`, `phone`, `address`, `city`, `latitude` and
+`longitude`. Unknown and verification fields are rejected. Coordinates must
+be within latitude `-90..90` and longitude `-180..180`. Changes to name,
+phone, address, city or coordinates reset a verified profile to `PENDING` and
+clear prior review metadata. Description-only edits do not change verification.
+
+### `POST /api/organisations/me/resubmit`
+
+Requires a rejected donor or NGO profile. Returns the profile to `PENDING` and
+clears the previous rejection note, review timestamp and reviewer. Other
+verification transitions are rejected.
+
+### `GET /api/admin/organisations`
+
+ADMIN only. Supports `page` (default 1), `limit` (default 20, maximum 100),
+`search` (organisation/user name, email or city), `role` (`DONOR` or `NGO`)
+and `verificationStatus` (`PENDING`, `VERIFIED` or `REJECTED`). Returns
+sanitized user contact fields with pagination metadata.
+
+### `PATCH /api/admin/organisations/:id/verify`
+
+ADMIN only. Requires `decision` (`VERIFIED` or `REJECTED`) and
+`expectedUpdatedAt` from the currently displayed organisation record. A
+rejection also requires a non-empty `reason`. Only a pending profile matching
+the submitted version can be reviewed. Review timestamp and administrator are
+recorded; stale or already reviewed profiles return `409`.
+
+### `GET /api/admin/users`
+
+ADMIN only. Supports pagination, name/email `search`, `role`
+(`DONOR`, `NGO`, `VOLUNTEER`, `ADMIN`) and `isActive` (`true` or `false`).
+Password hashes are excluded.
+
+### `PATCH /api/admin/users/:id/status`
+
+ADMIN only. Accepts `{ "isActive": boolean }` to activate or deactivate a
+non-admin user. User records are never deleted. Administrators cannot change
+their own status or another administrator's status.
+
+### `GET /api/admin/stats`
+
+ADMIN only. Returns live totals for users, donor organisations, NGOs,
+volunteers and pending organisation reviews.
+
 ## Authorization middleware
 
 Protected routes should include `authenticate` before `authorize('ROLE', ...)`.
@@ -86,6 +139,10 @@ After login, the client routes each role to its placeholder dashboard:
 | NGO | `/ngo/dashboard` |
 | VOLUNTEER | `/volunteer/dashboard` |
 | ADMIN | `/admin/dashboard` |
+
+Donor and NGO users can manage their own organisation profile from their
+dashboard. Administrators can use `/admin/organisations` and `/admin/users`
+to review profiles and manage non-admin account status.
 
 The client checks the session through `/api/auth/me` after loading and refresh.
 Unauthenticated users are redirected to `/login`; authenticated users with a

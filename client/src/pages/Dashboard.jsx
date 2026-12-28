@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { LogOut, ShieldCheck } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 
 const roleLabels = {
@@ -46,9 +47,17 @@ export default function Dashboard() {
           Your FoodBridge account is ready. Dashboard tools will be added in a future step.
         </p>
         {user.organisation && (
-          <div className="mt-7 inline-flex items-center gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
-            <ShieldCheck size={17} aria-hidden="true" />
-            Organisation verification: {user.organisation.verificationStatus.toLowerCase()}
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <div className="inline-flex items-center gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
+              <ShieldCheck size={17} aria-hidden="true" />
+              Organisation verification: {user.organisation.verificationStatus.toLowerCase()}
+            </div>
+            <Link
+              to={user.role === 'DONOR' ? '/donor/organisation' : '/ngo/organisation'}
+              className="rounded-xl border border-emerald-800 px-4 py-3 text-sm font-semibold text-emerald-900 hover:bg-emerald-50"
+            >
+              Manage organisation profile
+            </Link>
           </div>
         )}
         {error && <p className="mt-4 text-sm text-red-800" role="alert">{error}</p>}

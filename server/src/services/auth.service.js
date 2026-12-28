@@ -22,6 +22,8 @@ export function sanitizeUser(user) {
           latitude: organisation.latitude,
           longitude: organisation.longitude,
           verificationStatus: organisation.verificationStatus,
+          verificationNote: organisation.verificationNote,
+          reviewedAt: organisation.reviewedAt,
         }
       : null,
     volunteerProfile: volunteerProfile

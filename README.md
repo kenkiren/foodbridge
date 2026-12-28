@@ -88,3 +88,22 @@ volunteers. Set the corresponding demo password variables in `server/.env`
 before seeding; use the generated accounts to exercise the four role-specific
 dashboard routes. See [docs/api-reference.md](docs/api-reference.md) for
 request fields, cookie behavior and authorization details.
+
+## Organisation and admin management
+
+Apply additive database changes with:
+
+```sh
+npm run prisma:migrate:deploy --prefix server
+```
+
+Donors and NGOs can update their profile from their dashboard
+or visit `/donor/organisation` and `/ngo/organisation`. Admin users can review
+organisations at `/admin/organisations`, manage non-admin account status at
+`/admin/users`, and see live counts at `/admin/dashboard`. Reviews are tied to
+the profile version shown in the admin list; refresh the list if a profile
+changes while it is under review.
+
+The corresponding APIs are documented in
+[docs/api-reference.md](docs/api-reference.md). API tests use mocked Prisma
+delegates and do not alter local seeded records.

@@ -10,6 +10,10 @@ import Register from './pages/public/Register'
 import Unauthorized from './pages/public/Unauthorized'
 import Dashboard from './pages/Dashboard'
 import { roleDashboardRoutes } from './routes/roleRoutes'
+import OrganisationProfile from './pages/OrganisationProfile'
+import AdminDashboard from './pages/admin/AdminDashboard'
+import AdminOrganisations from './pages/admin/AdminOrganisations'
+import AdminUsers from './pages/admin/AdminUsers'
 
 function WelcomePage() {
   const [connection, setConnection] = useState('checking')
@@ -131,16 +135,31 @@ function App() {
           <Route path="/unauthorized" element={<Unauthorized />} />
           <Route element={<ProtectedRoute />}>
             {roleDashboardRoutes.map(({ path, role }) => (
-              <Route
-                key={path}
-                path={path}
-                element={
-                  <ProtectedRoute allowedRoles={[role]}>
-                    <Dashboard />
-                  </ProtectedRoute>
-                }
-              />
+              role === 'ADMIN' ? null : (
+                <Route
+                  key={path}
+                  path={path}
+                  element={
+                    <ProtectedRoute allowedRoles={[role]}>
+                      <Dashboard />
+                    </ProtectedRoute>
+                  }
+                />
+              )
             ))}
+            <Route
+              path="/donor/organisation"
+              element={<ProtectedRoute allowedRoles={['DONOR']}><OrganisationProfile /></ProtectedRoute>}
+            />
+            <Route
+              path="/ngo/organisation"
+              element={<ProtectedRoute allowedRoles={['NGO']}><OrganisationProfile /></ProtectedRoute>}
+            />
+            <Route element={<ProtectedRoute allowedRoles={['ADMIN']} />}>
+              <Route path="/admin/dashboard" element={<AdminDashboard />} />
+              <Route path="/admin/organisations" element={<AdminOrganisations />} />
+              <Route path="/admin/users" element={<AdminUsers />} />
+            </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

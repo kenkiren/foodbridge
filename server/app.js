@@ -8,6 +8,10 @@ import { createAuthService } from './src/services/auth.service.js'
 import { createAuthenticate } from './src/middleware/auth.middleware.js'
 import { createCsrfProtection } from './src/middleware/csrf.middleware.js'
 import { errorMiddleware } from './src/middleware/error.middleware.js'
+import { createOrganisationRouter } from './src/routes/organisation.routes.js'
+import { createAdminRouter } from './src/routes/admin.routes.js'
+import { createOrganisationService } from './src/services/organisation.service.js'
+import { createAdminService } from './src/services/admin.service.js'
 
 export function createApp({
   prismaClient = prisma,
@@ -46,6 +50,20 @@ export function createApp({
       authenticateMiddleware: createAuthenticate(prismaClient),
       registerLimit,
       loginLimit,
+    }),
+  )
+  app.use(
+    '/api/organisations',
+    createOrganisationRouter({
+      service: createOrganisationService(prismaClient),
+      authenticateMiddleware: createAuthenticate(prismaClient),
+    }),
+  )
+  app.use(
+    '/api/admin',
+    createAdminRouter({
+      service: createAdminService(prismaClient),
+      authenticateMiddleware: createAuthenticate(prismaClient),
     }),
   )
 
