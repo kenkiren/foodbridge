@@ -63,3 +63,38 @@ export async function updateAdminUserStatus(id, isActive) {
   const { data } = await api.patch(`/admin/users/${id}/status`, { isActive })
   return data
 }
+
+export async function createDonation(values) {
+  const { data } = await api.post('/donations', values)
+  return data.donation
+}
+
+export async function getDiscoverableDonations(params) {
+  const { data } = await api.get('/donations', { params })
+  return data
+}
+
+export async function getMyDonations() {
+  const { data } = await api.get('/donations/mine')
+  return data.donations
+}
+
+export async function getDonation(id) {
+  const { data } = await api.get(`/donations/${id}`)
+  return data.donation
+}
+
+export async function updateDonation(id, values) {
+  const { data } = await api.patch(`/donations/${id}`, values)
+  return data.donation
+}
+
+export async function cancelDonation(id) {
+  const { data } = await api.patch(`/donations/${id}/cancel`)
+  return data.donation
+}
+
+export async function getAdminDonations(params) {
+  const { data } = await api.get('/admin/donations', { params })
+  return data
+}

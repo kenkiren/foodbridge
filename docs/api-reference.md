@@ -121,6 +121,51 @@ their own status or another administrator's status.
 ADMIN only. Returns live totals for users, donor organisations, NGOs,
 volunteers and pending organisation reviews.
 
+### `POST /api/donations`
+
+DONOR only. Requires an active, verified donor organisation. Creates a listing
+with `availableQuantity` equal to `totalQuantity`. Clients cannot set the donor
+organisation or available quantity. Preparation time must not be future;
+pickup deadline must be future and later than preparation.
+
+### `GET /api/donations`
+
+NGO only. Lists currently available, active, verified-donor donations. Supports
+`search`, `foodType`, `city`, `minAvailable`, `sort=newest|pickupDeadline`,
+`page` and `limit`. Cancelled, expired and zero-availability listings are
+excluded. Responses include only displayable organisation details.
+
+### `GET /api/donations/mine`
+
+DONOR only. Lists the authenticated donor organisation's full history,
+including expired, cancelled and completed listings.
+
+### `GET /api/donations/:id`
+
+Authenticated donor, NGO or admin access is supported. Donors may read only
+their own listing. NGOs may read only publicly discoverable listings. Admin
+may read all listings for monitoring.
+
+### `PATCH /api/donations/:id`
+
+DONOR only. The listing must belong to the active authenticated organisation
+and must be non-expired and non-cancelled. No reserved or fulfilled claim may
+exist. Editing `totalQuantity` updates it together with `availableQuantity`.
+Unknown fields such as `availableQuantity` and `donorOrganisationId` are
+rejected.
+
+### `PATCH /api/donations/:id/cancel`
+
+DONOR only. Preserves the historical record and sets `cancelledAt`. Listings
+with reserved or fulfilled claims or listings already expired cannot be
+cancelled.
+
+### `GET /api/admin/donations`
+
+ADMIN only. Lists all donations with search, status filters and pagination.
+Status is derived: `CANCELLED`, `COMPLETED`, `EXPIRED`, `FULLY_CLAIMED`,
+`PARTIALLY_CLAIMED`, or `OPEN`.
+
 ## Authorization middleware
 
 Protected routes should include `authenticate` before `authorize('ROLE', ...)`.

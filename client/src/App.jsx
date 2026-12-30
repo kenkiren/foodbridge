@@ -14,6 +14,12 @@ import OrganisationProfile from './pages/OrganisationProfile'
 import AdminDashboard from './pages/admin/AdminDashboard'
 import AdminOrganisations from './pages/admin/AdminOrganisations'
 import AdminUsers from './pages/admin/AdminUsers'
+import AdminDonations from './pages/admin/AdminDonations'
+import MyDonations from './pages/donor/MyDonations'
+import DonationEditor from './pages/donor/DonationEditor'
+import DonationDetails from './pages/donor/DonationDetails'
+import DiscoverDonations from './pages/ngo/DiscoverDonations'
+import NgoDonationDetails from './pages/ngo/DonationDetails'
 
 function WelcomePage() {
   const [connection, setConnection] = useState('checking')
@@ -155,10 +161,35 @@ function App() {
               path="/ngo/organisation"
               element={<ProtectedRoute allowedRoles={['NGO']}><OrganisationProfile /></ProtectedRoute>}
             />
+            <Route
+              path="/donor/donations"
+              element={<ProtectedRoute allowedRoles={['DONOR']}><MyDonations /></ProtectedRoute>}
+            />
+            <Route
+              path="/donor/donations/new"
+              element={<ProtectedRoute allowedRoles={['DONOR']}><DonationEditor /></ProtectedRoute>}
+            />
+            <Route
+              path="/donor/donations/:id/edit"
+              element={<ProtectedRoute allowedRoles={['DONOR']}><DonationEditor /></ProtectedRoute>}
+            />
+            <Route
+              path="/donor/donations/:id"
+              element={<ProtectedRoute allowedRoles={['DONOR']}><DonationDetails /></ProtectedRoute>}
+            />
+            <Route
+              path="/ngo/donations"
+              element={<ProtectedRoute allowedRoles={['NGO']}><DiscoverDonations /></ProtectedRoute>}
+            />
+            <Route
+              path="/ngo/donations/:id"
+              element={<ProtectedRoute allowedRoles={['NGO']}><NgoDonationDetails /></ProtectedRoute>}
+            />
             <Route element={<ProtectedRoute allowedRoles={['ADMIN']} />}>
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
               <Route path="/admin/organisations" element={<AdminOrganisations />} />
               <Route path="/admin/users" element={<AdminUsers />} />
+              <Route path="/admin/donations" element={<AdminDonations />} />
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

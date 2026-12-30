@@ -60,7 +60,18 @@ export default function Dashboard() {
             </Link>
           </div>
         )}
+        {(user.role === 'DONOR' || user.role === 'NGO') && (
+          <Link
+            to={user.role === 'DONOR' ? '/donor/donations' : '/ngo/donations'}
+            className="mt-4 inline-flex rounded-xl bg-emerald-800 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-900"
+          >
+            {user.role === 'DONOR' ? 'Manage donations' : 'Discover donations'}
+          </Link>
+        )}
         {error && <p className="mt-4 text-sm text-red-800" role="alert">{error}</p>}
+        <p className="mt-6 rounded-xl bg-stone-100 p-4 text-sm leading-6 text-stone-600">
+          Prototype disclaimer: donor-provided food details are not independently verified food safety information.
+        </p>
       </section>
     </main>
   )

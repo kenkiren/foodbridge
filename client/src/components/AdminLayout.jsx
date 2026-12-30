@@ -7,6 +7,7 @@ const links = [
   ['/admin/dashboard', 'Overview'],
   ['/admin/organisations', 'Organisations'],
   ['/admin/users', 'Users'],
+  ['/admin/donations', 'Donations'],
 ]
 
 export default function AdminLayout({ children }) {

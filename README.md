@@ -89,6 +89,17 @@ before seeding; use the generated accounts to exercise the four role-specific
 dashboard routes. See [docs/api-reference.md](docs/api-reference.md) for
 request fields, cookie behavior and authorization details.
 
+## Donation management
+
+Verified donors can publish and manage listings at `/donor/donations`, create
+at `/donor/donations/new`, edit `/donor/donations/:id/edit`, and view history
+through `/donor/donations/:id`. NGOs browse active listings at
+`/ngo/donations`, and admins monitor all listings at `/admin/donations`.
+
+Donation quantities, deadlines and statuses are derived from PostgreSQL data.
+Donor-provided food details are prototype information and are not independently
+verified food safety information.
+
 ## Organisation and admin management
 
 Apply additive database changes with:

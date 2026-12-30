@@ -10,16 +10,28 @@ import {
   verifyOrganisationSchema,
 } from '../validators/organisation.validator.js'
 import { userIdSchema, userListQuerySchema, userStatusSchema } from '../validators/admin.validator.js'
+import { adminDonationListQuerySchema } from '../validators/donation.validator.js'
+import { createDonationService } from '../services/donation.service.js'
 
 export function createAdminRouter({
   service = adminService,
   authenticateMiddleware = authenticate,
+  donationService,
 } = {}) {
   const router = Router()
   const controller = createAdminController(service)
 
   router.use(authenticateMiddleware, authorize('ADMIN'))
   router.get('/stats', controller.statistics)
+  router.get(
+    '/donations',
+    validateRequest(adminDonationListQuerySchema, 'query'),
+    async (request, response) => {
+      const service = donationService || createDonationService(request.app.locals.prismaClient)
+      const result = await service.listAdmin(request.validatedQuery)
+      response.json({ success: true, ...result })
+    },
+  )
   router.get(
     '/organisations',
     validateRequest(organisationListQuerySchema, 'query'),

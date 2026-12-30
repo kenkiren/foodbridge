@@ -12,6 +12,8 @@ import { createOrganisationRouter } from './src/routes/organisation.routes.js'
 import { createAdminRouter } from './src/routes/admin.routes.js'
 import { createOrganisationService } from './src/services/organisation.service.js'
 import { createAdminService } from './src/services/admin.service.js'
+import { createDonationRouter } from './src/routes/donation.routes.js'
+import { createDonationService } from './src/services/donation.service.js'
 
 export function createApp({
   prismaClient = prisma,
@@ -63,6 +65,14 @@ export function createApp({
     '/api/admin',
     createAdminRouter({
       service: createAdminService(prismaClient),
+      donationService: createDonationService(prismaClient),
+      authenticateMiddleware: createAuthenticate(prismaClient),
+    }),
+  )
+  app.use(
+    '/api/donations',
+    createDonationRouter({
+      service: createDonationService(prismaClient),
       authenticateMiddleware: createAuthenticate(prismaClient),
     }),
   )
